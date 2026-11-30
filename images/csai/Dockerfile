@@ -20,11 +20,14 @@ ARG INSTALL_DOCLING=1
 #   engine for .html documents incl. chat-generated reports (LibreOffice is the
 #   fallback). pandoc renders chat "Generate report" output as an editable Word
 #   (.docx) draft (CSAI_PANDOC_BIN).
+#   qpdf linearizes ("fast web view") every PDF rendition csai writes, so the
+#   viewer, reading by byte ranges, draws page 1 from the first chunk
+#   (CSAI_QPDF_BIN; best-effort — without it PDFs are written as produced).
 RUN set -eux; \
     dnf -y install \
       python3 python3-pip \
       libreoffice-writer libreoffice-calc libreoffice-impress \
-      pandoc \
+      pandoc qpdf \
       poppler-utils ImageMagick ffmpeg-free file-libs \
       opencascade-draw nodejs npm \
       chromium; \
