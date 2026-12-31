@@ -292,6 +292,16 @@ services:
       # because failing open here silently restores the original bug.
       AUTH_REVOCATION_FAIL_OPEN: ${AUTH_REVOCATION_FAIL_OPEN:-false}
 
+      # --- two-factor sign-in -------------------------------------------
+      # The gate is ON by default. It challenges only users who enrolled
+      # themselves and tenants whose admin made 2FA mandatory; nobody else is
+      # asked. It needs ldap-manager's internal API: with the gate on and
+      # MFA_INTERNAL_SECRET empty the bridge refuses to start. Set the secret,
+      # or MFA_ENABLED=false to turn the second factor off everywhere.
+      MFA_ENABLED: ${MFA_ENABLED:-true}
+      LDAP_MANAGER_URL: http://ldap-manager:8093
+      MFA_INTERNAL_SECRET: ${MFA_INTERNAL_SECRET:-}
+
       # --- the shared sign-in origin ------------------------------------
       # A reserved DNS label that never resolves to a tenant. Every tenant
       # subdomain sends a signed-out visitor to <LOGIN_SUBDOMAIN>.<base>, which
@@ -1315,6 +1325,10 @@ services:
       # a code minted on one replica must be verifiable on another, so it
       # cannot live in share_service's memory.
       #
+      # Guards /internal/2fa/* (the bridge's login challenge). MUST MATCH the
+      # bridge's MFA_INTERNAL_SECRET.
+      MFA_ENABLED: ${MFA_ENABLED:-true}
+      MFA_INTERNAL_SECRET: ${MFA_INTERNAL_SECRET:-}
       # THE SECRET MUST MATCH share_service's. Unset, `require_internal`
       # answers 404 ("internal share API not enabled") — which share_service
       # then reports to the recipient as the uniform "this link isn't
